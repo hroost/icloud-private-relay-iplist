@@ -1758,12 +1758,7 @@ add icloudrelay 104.28.139.8/29
 add icloudrelay 104.28.139.16/28
 add icloudrelay 104.28.139.32/27
 add icloudrelay 104.28.139.64/26
-add icloudrelay 104.28.139.128/27
-add icloudrelay 104.28.139.160/29
-add icloudrelay 104.28.139.168
-add icloudrelay 104.28.139.170
-add icloudrelay 104.28.139.172/30
-add icloudrelay 104.28.139.176/28
+add icloudrelay 104.28.139.128/26
 add icloudrelay 104.28.139.192/27
 add icloudrelay 104.28.139.224/28
 add icloudrelay 104.28.139.240/29
@@ -1778,6 +1773,7 @@ add icloudrelay 104.28.140.16/28
 add icloudrelay 104.28.140.32/27
 add icloudrelay 104.28.140.64/28
 add icloudrelay 104.28.140.80/31
+add icloudrelay 104.28.140.82
 add icloudrelay 104.28.140.84/30
 add icloudrelay 104.28.140.88/30
 add icloudrelay 104.28.140.95
@@ -13954,6 +13950,7 @@ add icloudrelay 2a09:bac2:d000::/38
 add icloudrelay 2a09:bac2:d400::/40
 add icloudrelay 2a09:bac2:d500::/41
 add icloudrelay 2a09:bac2:d580::/43
+add icloudrelay 2a09:bac2:d5a0::/45
 add icloudrelay 2a09:bac3::/35
 add icloudrelay 2a09:bac3:2000::/38
 add icloudrelay 2a09:bac3:2400::/39
@@ -13995,3 +13992,4 @@ add icloudrelay 2a09:bac3:d000::/38
 add icloudrelay 2a09:bac3:d400::/40
 add icloudrelay 2a09:bac3:d500::/41
 add icloudrelay 2a09:bac3:d580::/43
+add icloudrelay 2a09:bac3:d5a0::/45

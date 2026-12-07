@@ -1758,12 +1758,7 @@ add icloudrelayipv4 104.28.139.8/29
 add icloudrelayipv4 104.28.139.16/28
 add icloudrelayipv4 104.28.139.32/27
 add icloudrelayipv4 104.28.139.64/26
-add icloudrelayipv4 104.28.139.128/27
-add icloudrelayipv4 104.28.139.160/29
-add icloudrelayipv4 104.28.139.168
-add icloudrelayipv4 104.28.139.170
-add icloudrelayipv4 104.28.139.172/30
-add icloudrelayipv4 104.28.139.176/28
+add icloudrelayipv4 104.28.139.128/26
 add icloudrelayipv4 104.28.139.192/27
 add icloudrelayipv4 104.28.139.224/28
 add icloudrelayipv4 104.28.139.240/29
@@ -1778,6 +1773,7 @@ add icloudrelayipv4 104.28.140.16/28
 add icloudrelayipv4 104.28.140.32/27
 add icloudrelayipv4 104.28.140.64/28
 add icloudrelayipv4 104.28.140.80/31
+add icloudrelayipv4 104.28.140.82
 add icloudrelayipv4 104.28.140.84/30
 add icloudrelayipv4 104.28.140.88/30
 add icloudrelayipv4 104.28.140.95
