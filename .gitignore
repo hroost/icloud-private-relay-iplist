@@ -4,3 +4,6 @@ ipv4-only.txt
 ipv6-only.txt
 .vscode/
 .DS_Store
+
+.venv/
+__pycache__/

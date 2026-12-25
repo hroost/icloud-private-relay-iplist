@@ -1,0 +1,38 @@
+[
+  {
+    "name": "cidr",
+    "type": "STRING"
+  },
+  {
+    "name": "ip_version",
+    "type": "INTEGER"
+  },
+  {
+    "name": "prefix_length",
+    "type": "INTEGER"
+  },
+  {
+    "name": "network_address",
+    "type": "STRING"
+  },
+  {
+    "name": "last_ip",
+    "type": "STRING"
+  },
+  {
+    "name": "country_code",
+    "type": "STRING"
+  },
+  {
+    "name": "region",
+    "type": "STRING"
+  },
+  {
+    "name": "city",
+    "type": "STRING"
+  },
+  {
+    "name": "postal_code",
+    "type": "STRING"
+  }
+]

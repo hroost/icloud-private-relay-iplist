@@ -1,4 +1,4 @@
-create icloudrelayipv4 hash:net
+create icloudrelayipv4 hash:net family inet
 add icloudrelayipv4 104.28.28.0/26
 add icloudrelayipv4 104.28.28.64/29
 add icloudrelayipv4 104.28.28.72/30

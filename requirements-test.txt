@@ -1,0 +1,3 @@
+-r requirements.txt
+sqlglot==30.41.0 \
+    --hash=sha256:fe974bf4560d68a748c2defe14eba2873af6308a16fb43aa482d7539d86ae502

@@ -1,43 +1,78 @@
 name: fetch-merge-update
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
-      - tools/run.sh
+      - tools/**
+      - tests/**
+      - requirements*.txt
+      - bigquery/**
       - .github/workflows/**
   schedule:
-    - cron: 10 5 * * *
+    - cron: '10 5 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
-  group: fetch-merge-update
+  group: fetch-merge-update-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  main:
+  tests:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yaml
+
+  generate:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 1
-      - uses: supplypike/setup-bin@8365380a806a88e7a0f0d07059b175ca2f5418d7 # v5.0.1
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          uri: https://github.com/zhanhb/cidr-merger/releases/download/v1.1.3/cidr-merger-linux-amd64
-          name: cidr-merger
-          version: 1.1.3
+          python-version: '3.13'
+      - run: python -m pip install --require-hashes --only-binary=":all:" -r requirements.txt
       - run: sh tools/run.sh
-      - name: Commit files
-        if: github.ref == 'refs/heads/main'
+      - run: python -I tools/artifacts.py pack "$RUNNER_TEMP/ranges"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ranges
+          path: ${{ runner.temp }}/ranges
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    needs: [tests, generate]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ranges
+          path: ${{ runner.temp }}/ranges
+          digest-mismatch: error
+      - name: Validate and stage only expected data files
+        shell: bash
         run: |
-          git config --local user.email "2857309+hroost@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add -u
-          git diff-index --quiet HEAD || git commit -a -m "[auto] upd ips"
-      - name: Push changes
-        if: github.ref == 'refs/heads/main'
-        run: git push origin HEAD:main
+          set -euo pipefail
+          python3 -I tools/artifacts.py stage "$RUNNER_TEMP/ranges"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git diff --cached --quiet || git commit -m "[auto] upd ips"
+      - name: Push without persisting credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
