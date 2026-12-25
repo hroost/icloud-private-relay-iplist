@@ -1,4 +1,4 @@
-create icloudrelayipv6 hash:net
+create icloudrelayipv6 hash:net family inet6
 add icloudrelayipv6 2606:54c0::/35
 add icloudrelayipv6 2606:54c0:2000::/38
 add icloudrelayipv6 2606:54c0:2400::/39

@@ -2,7 +2,7 @@
 
 ![iCloud Private Relay](https://support.apple.com/library/content/dam/edam/applecare/images/en_US/icloud/icloud-private-relay-how-private-relay-works-path-through-relays.png)
 
-This project provides a comprehensive list of auto-generated iCloud Private Relay egress IP addresses in various formats (`ipset`, JSON, JSONL, CSV, and TXT) for easy integration into your network infrastructure.
+This project provides a comprehensive list of auto-generated iCloud Private Relay egress IP addresses in various formats (`ipset`, JSON, JSONL, CSV, Parquet, and TXT) for easy integration into your network infrastructure.
 
 ## What is iCloud Private Relay?
 
@@ -12,45 +12,52 @@ This project provides a comprehensive list of auto-generated iCloud Private Rela
 
 This repository aims to provide an up-to-date and automatically generated (from [original IP feed](https://mask-api.icloud.com/egress-ip-ranges.csv)) list of iCloud Private Relay egress IP addresses in various formats. By using these IP address lists, you can easily integrate iCloud Private Relay support into your network infrastructure, such as firewalls, proxy servers, or load balancers.
 
-## Directory Structure
+## Downloads
 
-The repository is organized as follows:
+| Format | Combined | IPv4 | IPv6 |
+| --- | --- | --- | --- |
+| TXT | [Download](ip-ranges.txt) | [Download](ipv4/ipv4-ranges.txt) | [Download](ipv6/ipv6-ranges.txt) |
+| JSON | [Download](ip-ranges.json) | [Download](ipv4/ipv4-ranges.json) | [Download](ipv6/ipv6-ranges.json) |
+| IPSET | [Download](ip-ranges.ipset) | [Download](ipv4/ipv4-ranges.ipset) | [Download](ipv6/ipv6-ranges.ipset) |
+| CSV | [Download](ip-ranges.csv) | [Download](ipv4/ipv4-ranges.csv) | [Download](ipv6/ipv6-ranges.csv) |
+| JSONL | [Download](ip-ranges.jsonl) | [Download](ipv4/ipv4-ranges.jsonl) | [Download](ipv6/ipv6-ranges.jsonl) |
+| PARQUET | [Download](ip-ranges.parquet) | [Download](ipv4/ipv4-ranges.parquet) | [Download](ipv6/ipv6-ranges.parquet) |
 
+TXT contains one range per line. JSON contains an array of strings. CSV and JSONL include `cidr` and numeric `ip_version`. Single hosts appear as plain addresses. The combined ipset file now creates two sets, `icloudrelay` for IPv4 and `icloudrelayipv6` for IPv6. The standalone IPv4 export uses `icloudrelayipv4`.
 
-- **ip-ranges.csv**: IP address list in CSV format containing both IPv4 and IPv6 addresses with `cidr` and `ip_version` columns.
-- **ip-ranges.ipset**: IP address list in `ipset` format containing both IPv4 and IPv6 addresses.
-- **ip-ranges.json**: IP address list in JSON format containing both IPv4 and IPv6 addresses.
-- **ip-ranges.jsonl**: IP address list in newline-delimited JSON format containing both IPv4 and IPv6 addresses with `cidr` and `ip_version` fields.
-- **ip-ranges.txt**: IP address list in plain text format containing both IPv4 and IPv6 addresses.
-- **ipv4**: Subdirectory containing IPv4-specific IP address lists.
-    - **ipv4-ranges.csv**: IP address list in CSV format containing only IPv4 addresses with `cidr` and `ip_version` columns.
-    - **ipv4-ranges.ipset**: IP address list in `ipset` format containing only IPv4 addresses.
-    - **ipv4-ranges.json**: IP address list in JSON format containing only IPv4 addresses.
-    - **ipv4-ranges.jsonl**: IP address list in newline-delimited JSON format containing only IPv4 addresses with `cidr` and `ip_version` fields.
-    - **ipv4-ranges.txt**: IP address list in plain text format containing only IPv4 addresses.
-- **ipv6**: Subdirectory containing IPv6-specific IP address lists.
-    - **ipv6-ranges.csv**: IP address list in CSV format containing only IPv6 addresses with `cidr` and `ip_version` columns.
-    - **ipv6-ranges.ipset**: IP address list in `ipset` format containing only IPv6 addresses.
-    - **ipv6-ranges.json**: IP address list in JSON format containing only IPv6 addresses.
-    - **ipv6-ranges.jsonl**: IP address list in newline-delimited JSON format containing only IPv6 addresses with `cidr` and `ip_version` fields.
-    - **ipv6-ranges.txt**: IP address list in plain text format containing only IPv6 addresses.
+## BigQuery and geographical data
 
-## How to Use
+See the [BigQuery guide](bigquery/README.md) for one-command imports, IPv4 and IPv6 lookups, access-log enrichment and optional Cloud Storage sync. Parquet includes prefix lengths and network boundaries.
 
-You can use any of the provided IP address lists based on your network infrastructure requirements. For example:
-
-- If you use iptables with ipset, you can use the `ip-ranges.ipset` or the appropriate IPv4/IPv6 specific `ipset` files.
-- For programmatic access, you may prefer the JSON format (`ip-ranges.json` or specific IPv4/IPv6 JSON files).
-- For BigQuery and similar ingestion flows, you can use the CSV or JSONL files with a simple `cidr` and `ip_version` schema.
-- The plain text format (`ip-ranges.txt` or specific IPv4/IPv6 text files) can be handy for manual configuration or quick reference.
+For Apple's original network boundaries with country, region, city and postal code, download [Parquet](geo/ip-ranges.parquet), [compressed CSV](geo/ip-ranges.csv.gz) or [compressed JSONL](geo/ip-ranges.jsonl.gz). The lists above merge adjacent networks regardless of location.
 
 ## Updates and Maintenance
 
 This repository is automatically updated at regular intervals to ensure the IP address lists remain up-to-date with the latest iCloud Private Relay egress IP addresses. The update process involves querying official sources and automated validation to provide accurate and reliable information.
 
-## Dependencies
+## Local generation and tests
 
-[CIDR Merger](https://github.com/zhanhb/cidr-merger) - simplifies work with CIRDs.
+Use Python 3.11+ and curl. Tests run offline after installing dependencies. Production generation only needs requirements.txt.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install --require-hashes --only-binary=:all: -r requirements-test.txt
+python -m unittest discover -s tests -v
+sh tools/run.sh
+```
+
+To rebuild from a saved Apple snapshot, run `python tools/generate.py /path/to/feed.csv`.
+
+## Workflow security
+
+Public PRs run [offline tests](.github/workflows/test.yaml) with read-only repository access. Review changes to workflows, tools, dependency hashes and test commands before approving external runs. Approval lets contributor code run. It does not approve the merge.
+
+The [daily updater](.github/workflows/fetch-merge-push.yaml) only publishes from main after tests and generation succeed. Generation runs on a separate read-only runner. The publisher verifies the same-run artifact digest and stages only the 21 data paths listed in [the transfer helper](tools/artifacts.py). Only the publisher has contents write access. Checkout does not persist credentials.
+
+The live fetch rejects downloads over 32 MiB. Each IP family must have at least 1,000 input records, retain at least 90% of the previously published addresses and cover at most twice the previous total. If a check fails, compare the source and previous snapshot before changing the baseline. The saved-file command above skips these production thresholds unless you pass `--check-coverage`.
+
+Dependabot proposes weekly updates. Check action commit provenance and wheel hashes before merging. Keep the GitHub Actions policy restricted to SHA-pinned GitHub-owned actions once the old setup-bin workflow is retired. The daily publisher pushes directly to main, so requiring PRs or checks on every push needs a compatible publishing identity or a change to the publication process.
 
 ## Contributing
 

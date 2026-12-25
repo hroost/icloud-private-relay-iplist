@@ -1,0 +1,22 @@
+[
+  {
+    "name": "cidr",
+    "type": "STRING"
+  },
+  {
+    "name": "ip_version",
+    "type": "INTEGER"
+  },
+  {
+    "name": "prefix_length",
+    "type": "INTEGER"
+  },
+  {
+    "name": "network_address",
+    "type": "STRING"
+  },
+  {
+    "name": "last_ip",
+    "type": "STRING"
+  }
+]
